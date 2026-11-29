@@ -1,746 +1,354 @@
-"use client";
+ "use client";
 
 import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
 import { motion } from "framer-motion";
-import "./flower-animation.css";
 
-/* =====================================================
-   STARS
-===================================================== */
+function makePetalGeometry(length, width, colorA, colorB) {
+  const rows = 28;
+  const cols = 16;
+  const positions = [];
+  const colors = [];
+  const indices = [];
+  const a = new THREE.Color(colorA);
+  const b = new THREE.Color(colorB);
 
-const stars = Array.from({ length: 75 }, (_, i) => ({
-  id: i,
-  left: `${Math.random() * 100}%`,
-  top: `${Math.random() * 72}%`,
-  size: Math.random() > 0.9 ? 3 : Math.random() > 0.6 ? 2 : 1,
-  delay: `${Math.random() * 4}s`,
-}));
-
-/* =====================================================
-   FLOWERS
-===================================================== */
-
-const flowers = [
-  {
-    left: "37%",
-    scale: "1.08",
-    delay: "0.25s",
-    className: "flower--1",
-  },
-  {
-    left: "50%",
-    scale: "1.2",
-    delay: "0s",
-    className: "flower--2",
-  },
-  {
-    left: "63%",
-    scale: "1.08",
-    delay: "0.45s",
-    className: "flower--3",
-  },
-  {
-    left: "73%",
-    scale: "0.9",
-    delay: "0.7s",
-    className: "flower--4",
-  },
-];
-
-/* =====================================================
-   FLOWER
-===================================================== */
-
-function Flower({ className }) {
-  return (
-    <div className={`flower ${className}`}>
-      <div className="flower__leafs">
-        <div className="flower__leaf flower__leaf--1" />
-        <div className="flower__leaf flower__leaf--2" />
-        <div className="flower__leaf flower__leaf--3" />
-        <div className="flower__leaf flower__leaf--4" />
-
-        <div className="flower__white-circle" />
-
-        <div className="flower__light flower__light--1" />
-        <div className="flower__light flower__light--2" />
-        <div className="flower__light flower__light--3" />
-        <div className="flower__light flower__light--4" />
-        <div className="flower__light flower__light--5" />
-        <div className="flower__light flower__light--6" />
-        <div className="flower__light flower__light--7" />
-        <div className="flower__light flower__light--8" />
-      </div>
-
-      <div className="flower__line">
-        <div className="flower__line__leaf flower__line__leaf--1" />
-        <div className="flower__line__leaf flower__line__leaf--2" />
-        <div className="flower__line__leaf flower__line__leaf--3" />
-        <div className="flower__line__leaf flower__line__leaf--4" />
-        <div className="flower__line__leaf flower__line__leaf--5" />
-        <div className="flower__line__leaf flower__line__leaf--6" />
-      </div>
-    </div>
-  );
-}
-
-/* =====================================================
-   LONG FLOWER
-===================================================== */
-
-function LongFlower() {
-  return (
-    <div className="grow-ans" style={{ "--d": "1.2s" }}>
-      <div className="flower__g-long">
-        <div className="flower__g-long__top" />
-        <div className="flower__g-long__bottom" />
-      </div>
-    </div>
-  );
-}
-
-/* =====================================================
-   GRASS
-===================================================== */
-
-function GrowingGrass() {
-  return (
-    <>
-      <div className="growing-grass">
-        <div className="flower__grass flower__grass--1">
-          <div className="flower__grass--top" />
-          <div className="flower__grass--bottom" />
-
-          <div className="flower__grass__leaf flower__grass__leaf--1" />
-          <div className="flower__grass__leaf flower__grass__leaf--2" />
-          <div className="flower__grass__leaf flower__grass__leaf--3" />
-          <div className="flower__grass__leaf flower__grass__leaf--4" />
-          <div className="flower__grass__leaf flower__grass__leaf--5" />
-          <div className="flower__grass__leaf flower__grass__leaf--6" />
-        </div>
-      </div>
-
-      <div className="growing-grass">
-        <div className="flower__grass flower__grass--2">
-          <div className="flower__grass--top" />
-          <div className="flower__grass--bottom" />
-
-          <div className="flower__grass__leaf flower__grass__leaf--1" />
-          <div className="flower__grass__leaf flower__grass__leaf--2" />
-          <div className="flower__grass__leaf flower__grass__leaf--3" />
-          <div className="flower__grass__leaf flower__grass__leaf--4" />
-          <div className="flower__grass__leaf flower__grass__leaf--5" />
-          <div className="flower__grass__leaf flower__grass__leaf--6" />
-        </div>
-      </div>
-    </>
-  );
-}
-
-/* =====================================================
-   RIGHT FOLIAGE
-===================================================== */
-
-function RightFoliage() {
-  return (
-    <>
-      <div className="grow-ans" style={{ "--d": "2.4s" }}>
-        <div className="flower__g-right flower__g-right--1">
-          <div className="leaf" />
-        </div>
-      </div>
-
-      <div className="grow-ans" style={{ "--d": "2.8s" }}>
-        <div className="flower__g-right flower__g-right--2">
-          <div className="leaf" />
-        </div>
-      </div>
-    </>
-  );
-}
-
-/* =====================================================
-   FRONT FOLIAGE
-===================================================== */
-
-function FrontFoliage() {
-  return (
-    <div className="grow-ans" style={{ "--d": "2.8s" }}>
-      <div className="flower__g-front">
-        {Array.from({ length: 8 }).map((_, index) => (
-          <div
-            className="flower__g-front__leaf-wrapper"
-            key={index}
-            style={{
-              left: `${index * 2.8}vmin`,
-              top: `${(index % 3) * 4}vmin`,
-            }}
-          >
-            <div className="flower__g-front__leaf" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* =====================================================
-   FRONT BRANCH
-===================================================== */
-
-function FrontBranch() {
-  return (
-    <div className="grow-ans" style={{ "--d": "3.2s" }}>
-      <div className="flower__g-fr">
-        <div className="leaf" />
-
-        <div className="flower__g-fr__leaf flower__g-fr__leaf--1" />
-        <div className="flower__g-fr__leaf flower__g-fr__leaf--2" />
-        <div className="flower__g-fr__leaf flower__g-fr__leaf--3" />
-        <div className="flower__g-fr__leaf flower__g-fr__leaf--4" />
-        <div className="flower__g-fr__leaf flower__g-fr__leaf--5" />
-      </div>
-    </div>
-  );
-}
-
-/* =====================================================
-   LONG GRASS
-===================================================== */
-
-function LongGrass() {
-  return (
-    <>
-      {Array.from({ length: 8 }).map((_, index) => (
-        <div
-          className={`long-g long-g--${index}`}
-          key={index}
-        >
-          <div className="leaf leaf--0" />
-          <div className="leaf leaf--1" />
-          <div className="leaf leaf--2" />
-          <div className="leaf leaf--3" />
-        </div>
-      ))}
-    </>
-  );
-}
-
-/* =====================================================
-   FLOWER SCENE
-===================================================== */
-
-function FlowerScene() {
-  const grass = Array.from({ length: 38 });
-
-  return (
-    <div className="video-flower-stage">
-      <div className="flowers">
-        {flowers.map((flower) => (
-          <div
-            className="flower-wrap"
-            key={flower.className}
-            style={{
-              "--flower-left": flower.left,
-              "--flower-scale": flower.scale,
-              "--flower-delay": flower.delay,
-            }}
-          >
-            <Flower className={flower.className} />
-          </div>
-        ))}
-
-        <LongFlower />
-        <GrowingGrass />
-        <RightFoliage />
-        <FrontFoliage />
-        <FrontBranch />
-        <LongGrass />
-      </div>
-
-      <div className="video-grass">
-        {grass.map((_, index) => (
-          <div
-            className="video-grass__blade"
-            key={index}
-            style={{
-              left: `${index * 2.7 + Math.random() * 1.5}%`,
-              height: `${6 + Math.random() * 10}vmin`,
-              animationDelay: `${Math.random() * 2.5}s`,
-              transform: `rotate(${
-                -9 + Math.random() * 18
-              }deg)`,
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="video-ground-glow" />
-    </div>
-  );
-}
-
-/* =====================================================
-   BIRD SOUND
-===================================================== */
-
-function playBirdChirp(audioRef) {
-  try {
-    const ctx = audioRef.current;
-
-    if (!ctx || ctx.state === "closed") return;
-
-    if (ctx.state === "suspended") {
-      ctx.resume().catch(() => {});
+  for (let i = 0; i <= rows; i++) {
+    const u = i / rows;
+    const profile = Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(u, 0.72))), 0.72);
+    const w = width * profile + 0.025 * (1 - u);
+    for (let j = 0; j <= cols; j++) {
+      const v = (j / cols) * 2 - 1;
+      const x = v * w;
+      const y = u * length;
+      const z = 0.11 * Math.sin(u * Math.PI) + 0.12 * v * v * u;
+      positions.push(x, y, z);
+      const mix = THREE.MathUtils.clamp(0.18 + u * 0.32 + Math.abs(v) * 0.22, 0, 1);
+      const c = a.clone().lerp(b, mix);
+      colors.push(c.r, c.g, c.b);
     }
-
-    const now = ctx.currentTime;
-
-    const notes = [
-      {
-        frequency: 1150,
-        start: 0,
-        duration: 0.13,
-      },
-      {
-        frequency: 1580,
-        start: 0.14,
-        duration: 0.12,
-      },
-      {
-        frequency: 1320,
-        start: 0.28,
-        duration: 0.16,
-      },
-    ];
-
-    notes.forEach((note) => {
-      const oscillator = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      oscillator.type = "sine";
-
-      oscillator.frequency.setValueAtTime(
-        note.frequency,
-        now + note.start
-      );
-
-      oscillator.frequency.exponentialRampToValueAtTime(
-        note.frequency * 1.12,
-        now + note.start + note.duration
-      );
-
-      gain.gain.setValueAtTime(
-        0.0001,
-        now + note.start
-      );
-
-      gain.gain.exponentialRampToValueAtTime(
-        0.055,
-        now + note.start + 0.025
-      );
-
-      gain.gain.exponentialRampToValueAtTime(
-        0.0001,
-        now + note.start + note.duration
-      );
-
-      oscillator.connect(gain);
-      gain.connect(ctx.destination);
-
-      oscillator.start(now + note.start);
-
-      oscillator.stop(
-        now +
-          note.start +
-          note.duration +
-          0.03
-      );
-    });
-  } catch {
-    /* don't break page if audio fails */
   }
+
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      const p = i * (cols + 1) + j;
+      indices.push(p, p + cols + 1, p + 1, p + 1, p + cols + 1, p + cols + 2);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
-/* =====================================================
-   REAL FLYING BIRD
-===================================================== */
+function createLily(scene, x, y, scale, delay, tilt = 0) {
+  const root = new THREE.Group();
+  root.position.set(x, y, 0);
+  root.rotation.z = tilt;
+  root.scale.setScalar(scale);
+  scene.add(root);
 
-function FlyingBird({ top }) {
-  return (
-    <div
-      className="garden-bird"
-      style={{
-        "--bird-top": `${top}%`,
-      }}
-      aria-hidden="true"
-    >
-      <svg
-        className="bird-svg"
-        viewBox="0 0 120 70"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        {/* body */}
-        <ellipse
-          cx="59"
-          cy="37"
-          rx="19"
-          ry="10"
-          className="bird-body"
-        />
-
-        {/* head */}
-        <circle
-          cx="76"
-          cy="29"
-          r="8"
-          className="bird-body"
-        />
-
-        {/* beak */}
-        <path
-          d="M83 29 L96 34 L83 36 Z"
-          className="bird-beak"
-        />
-
-        {/* left wing */}
-        <path
-          className="bird-wing bird-wing-left"
-          d="M54 34 C42 13 25 8 12 12 C28 22 34 34 51 41 Z"
-        />
-
-        {/* right wing */}
-        <path
-          className="bird-wing bird-wing-right"
-          d="M59 34 C70 13 86 8 103 13 C89 22 81 34 62 42 Z"
-        />
-
-        {/* tail */}
-        <path
-          d="M43 38 L25 29 L34 43 L22 49 L47 48 Z"
-          className="bird-body"
-        />
-      </svg>
-    </div>
+  const stemCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, -4.5, -0.35),
+    new THREE.Vector3(-0.08, -2.7, -0.2),
+    new THREE.Vector3(0.05, -1.1, -0.1),
+    new THREE.Vector3(0, 0, 0),
+  ]);
+  const stem = new THREE.Mesh(
+    new THREE.TubeGeometry(stemCurve, 32, 0.055, 8, false),
+    new THREE.MeshStandardMaterial({ color: 0x321078, roughness: 0.48, metalness: 0.22 })
   );
-}
+  root.add(stem);
 
-/* =====================================================
-   BIRDS + BUTTERFLIES
-===================================================== */
+  // Long glossy leaves, arranged along the stem.
+  for (let i = 0; i < 4; i++) {
+    const leaf = new THREE.Mesh(
+      makePetalGeometry(1.65 + (i % 2) * 0.35, 0.32, 0x160b58, 0x7c35ff),
+      new THREE.MeshStandardMaterial({
+        vertexColors: true, side: THREE.DoubleSide, roughness: 0.38,
+        metalness: 0.18, emissive: 0x21005c, emissiveIntensity: 0.35
+      })
+    );
+    leaf.position.set(0, -3.55 + i * 0.72, 0.03);
+    leaf.rotation.z = (i % 2 ? -1 : 1) * (0.72 + i * 0.12);
+    leaf.scale.set(0.75, 1, 0.7);
+    root.add(leaf);
+  }
 
-function SkyCreatures({ active, audioRef }) {
-  const [bird, setBird] = useState(0);
+  const head = new THREE.Group();
+  head.position.set(0, 0.05, 0.12);
+  root.add(head);
 
-  useEffect(() => {
-    if (!active) return;
+  const petalMaterial = new THREE.MeshPhysicalMaterial({
+    vertexColors: true,
+    side: THREE.DoubleSide,
+    roughness: 0.28,
+    metalness: 0.08,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.22,
+    emissive: 0x4c08a8,
+    emissiveIntensity: 0.28
+  });
 
-    let mounted = true;
+  const petals = [];
+  for (let i = 0; i < 6; i++) {
+    const pivot = new THREE.Group();
+    pivot.rotation.z = (i / 6) * Math.PI * 2;
+    pivot.rotation.x = i % 2 === 0 ? -0.10 : 0.12;
+    head.add(pivot);
 
-    const firstTimer = setTimeout(() => {
-      if (!mounted) return;
+    const petal = new THREE.Mesh(
+      makePetalGeometry(1.9, 0.62, 0xf6caff, 0x9d52ff),
+      petalMaterial
+    );
+    petal.position.y = 0.02;
+    petal.rotation.x = -0.16;
+    pivot.add(petal);
+    petals.push({ pivot, petal });
+  }
 
-      setBird((value) => value + 1);
-      playBirdChirp(audioRef);
-    }, 1600);
+  // Inner petals add the layered Oriental-lily silhouette.
+  for (let i = 0; i < 3; i++) {
+    const pivot = new THREE.Group();
+    pivot.rotation.z = (i / 3) * Math.PI * 2 + 0.42;
+    pivot.rotation.x = -0.22;
+    head.add(pivot);
+    const petal = new THREE.Mesh(
+      makePetalGeometry(1.55, 0.48, 0xffe4ff, 0xb66aff),
+      petalMaterial
+    );
+    petal.position.y = 0.04;
+    pivot.add(petal);
+    petals.push({ pivot, petal });
+  }
 
-    /*
-      Bird takes about 5.2 seconds to cross the sky.
-      Next bird starts after it has almost finished.
-    */
-    const interval = setInterval(() => {
-      if (!mounted) return;
-
-      setBird((value) => value + 1);
-      playBirdChirp(audioRef);
-    }, 5800);
-
-    return () => {
-      mounted = false;
-      clearTimeout(firstTimer);
-      clearInterval(interval);
-    };
-  }, [active, audioRef]);
-
-  return (
-    <>
-      {active && (
-        <FlyingBird
-          key={`bird-${bird}`}
-          top={15 + (bird % 4) * 6}
-        />
-      )}
-
-      <div
-        className="garden-butterfly garden-butterfly--1"
-        aria-hidden="true"
-      >
-        🦋
-      </div>
-
-      <div
-        className="garden-butterfly garden-butterfly--2"
-        aria-hidden="true"
-      >
-        🦋
-      </div>
-    </>
+  // Central pistil and six curved stamens with violet anthers.
+  const pistil = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.025, 0.035, 0.9, 10),
+    new THREE.MeshStandardMaterial({ color: 0xb98aff, emissive: 0x5a16ff, emissiveIntensity: 0.5 })
   );
-}
+  pistil.position.set(0, 0.55, 0.18);
+  head.add(pistil);
 
-/* =====================================================
-   MAIN GARDEN PAGE
-===================================================== */
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2;
+    const start = new THREE.Vector3(0, 0.18, 0.18);
+    const end = new THREE.Vector3(Math.cos(angle) * 0.72, 0.82 + (i % 2) * 0.12, 0.26);
+    const curve = new THREE.QuadraticBezierCurve3(
+      start,
+      new THREE.Vector3(Math.cos(angle) * 0.25, 0.72, 0.32),
+      end
+    );
+    const filament = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 12, 0.018, 6, false),
+      new THREE.MeshStandardMaterial({ color: 0xe2baff, emissive: 0x8c2cff, emissiveIntensity: 0.45 })
+    );
+    head.add(filament);
+    const anther = new THREE.Mesh(
+      new THREE.SphereGeometry(0.085, 12, 10),
+      new THREE.MeshStandardMaterial({ color: 0x5b12d8, emissive: 0x8b32ff, emissiveIntensity: 0.7 })
+    );
+    anther.scale.set(1.5, 0.65, 0.75);
+    anther.position.copy(end);
+    head.add(anther);
+  }
+
+  // A closed bud behind the open flower.
+  const bud = new THREE.Mesh(
+    new THREE.SphereGeometry(0.34, 18, 24),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x7c29f4, emissive: 0x39008d, emissiveIntensity: 0.65,
+      roughness: 0.25, clearcoat: 0.8
+    })
+  );
+  bud.position.set(0.18, 2.12, -0.22);
+  bud.scale.set(0.65, 1.75, 0.58);
+  head.add(bud);
+
+  return { root, head, petals, delay };
+}
 
 export default function GardenPage() {
+  const mountRef = useRef(null);
   const [bloomed, setBloomed] = useState(false);
-
-  const audioRef = useRef(null);
+  const startedAtRef = useRef(0);
 
   useEffect(() => {
+    if (!mountRef.current) return;
+    const mount = mountRef.current;
+    let renderer;
+    let frameId;
+    let resizeObserver;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x10001f);
+    scene.fog = new THREE.FogExp2(0x10001f, 0.035);
+
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    camera.position.set(0, 0.2, 16.8);
+    camera.lookAt(0, -0.35, 0);
+
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    } catch (error) {
+      console.error("WebGL could not start", error);
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.35;
+    mount.appendChild(renderer.domElement);
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.display = "block";
+
+    scene.add(new THREE.AmbientLight(0xbda2ff, 1.45));
+    const keyLight = new THREE.PointLight(0xe8baff, 90, 30);
+    keyLight.position.set(-3, 4, 7);
+    scene.add(keyLight);
+    const violetLight = new THREE.PointLight(0x6b13ff, 110, 24);
+    violetLight.position.set(4, -1, 3);
+    scene.add(violetLight);
+    const rimLight = new THREE.PointLight(0xffb9ff, 65, 22);
+    rimLight.position.set(0, 2, -4);
+    scene.add(rimLight);
+
+    // Three lilies form a bouquet similar to the reference composition.
+    const lilies = [
+      createLily(scene, -1.45, 1.05, 0.93, 0.2, -0.15),
+      createLily(scene, 1.38, 0.2, 0.82, 0.85, 0.18),
+      createLily(scene, -0.25, -1.15, 0.78, 1.45, 0.06),
+    ];
+
+    // Soft glowing dust / firefly particles.
+    const particleCount = 170;
+    const particlePositions = new Float32Array(particleCount * 3);
+    const particleSizes = new Float32Array(particleCount);
+    for (let i = 0; i < particleCount; i++) {
+      particlePositions[i * 3] = (Math.random() - 0.5) * 10;
+      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 4;
+      particleSizes[i] = 0.025 + Math.random() * 0.045;
+    }
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
+    const particleMaterial = new THREE.PointsMaterial({
+      color: 0xd8a5ff, size: 0.055, transparent: true, opacity: 0.8,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const particles = new THREE.Points(particleGeometry, particleMaterial);
+    scene.add(particles);
+
+    const onResize = () => {
+      const width = Math.max(1, mount.clientWidth);
+      const height = Math.max(1, mount.clientHeight);
+      camera.aspect = width / height;
+      camera.position.z = width < 600 ? 19.5 : 16.8;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    };
+    onResize();
+    resizeObserver = new ResizeObserver(onResize);
+    resizeObserver.observe(mount);
+
+    const clock = new THREE.Clock();
+    let bloomStart = null;
+    const animate = () => {
+      frameId = requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+      if (startedAtRef.current && bloomStart === null) bloomStart = elapsed;
+      const bloomElapsed = bloomStart === null ? 0 : elapsed - bloomStart;
+      lilies.forEach((lily, index) => {
+        const t = Math.max(0, Math.min(1, (bloomElapsed - lily.delay) / 2.2));
+        const bloom = t * t * (3 - 2 * t);
+        lily.root.rotation.y = Math.sin(elapsed * 0.45 + index) * 0.035;
+        lily.root.rotation.z += Math.sin(elapsed * 0.55 + index) * 0.00015;
+        lily.head.scale.setScalar(0.08 + bloom * 0.92);
+        lily.petals.forEach(({ pivot }, petalIndex) => {
+          pivot.rotation.x = THREE.MathUtils.lerp(-0.95, petalIndex % 2 ? 0.13 : -0.08, bloom);
+        });
+      });
+      particles.rotation.y = Math.sin(elapsed * 0.12) * 0.12;
+      particles.position.y = Math.sin(elapsed * 0.28) * 0.12;
+      renderer.render(scene, camera);
+    };
+    animate();
+
     return () => {
-      if (
-        audioRef.current &&
-        audioRef.current.state !== "closed"
-      ) {
-        audioRef.current.close().catch(() => {});
-      }
+      cancelAnimationFrame(frameId);
+      if (resizeObserver) resizeObserver.disconnect();
+      scene.traverse((object) => {
+        if (object.geometry) object.geometry.dispose();
+        if (object.material) {
+          if (Array.isArray(object.material)) object.material.forEach((m) => m.dispose());
+          else object.material.dispose();
+        }
+      });
+      renderer.dispose();
+      if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
     };
   }, []);
 
   const handleBloom = () => {
-    if (bloomed) return;
-
-    /*
-      Unlock audio from user's tap.
-    */
-    try {
-      const AudioContextClass =
-        window.AudioContext ||
-        window.webkitAudioContext;
-
-      if (AudioContextClass) {
-        const ctx = new AudioContextClass();
-
-        audioRef.current = ctx;
-
-        if (ctx.state === "suspended") {
-          ctx.resume().catch(() => {});
-        }
-      }
-    } catch {
-      audioRef.current = null;
+    if (!bloomed) {
+      startedAtRef.current = true;
+      setBloomed(true);
     }
-
-    setBloomed(true);
   };
 
   return (
     <main
-      className="relative min-h-screen overflow-hidden bg-[#020b18] text-white"
+      className="relative min-h-screen w-full overflow-hidden text-white"
       onPointerDown={handleBloom}
+      style={{ background: "radial-gradient(ellipse at 50% 42%, #31005b 0%, #18002c 48%, #090014 100%)" }}
     >
-      {/* =========================
-          BACKGROUND
-      ========================= */}
-
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_85%,rgba(12,112,130,.32),transparent_48%),linear-gradient(to_bottom,#020617,#031426_60%,#04252d)]" />
-
-      {/* =========================
-          STARS
-      ========================= */}
-
-      <div className="absolute inset-0 z-[2] pointer-events-none">
-        {stars.map((star) => (
-          <span
-            key={star.id}
-            className="absolute rounded-full bg-white"
-            style={{
-              left: star.left,
-              top: star.top,
-              width: `${star.size}px`,
-              height: `${star.size}px`,
-              opacity:
-                0.35 + Math.random() * 0.55,
-              boxShadow:
-                star.size > 2
-                  ? "0 0 8px rgba(255,255,255,.65)"
-                  : "none",
-              animation:
-                `twinkle 3s ${star.delay} ease-in-out infinite`,
-            }}
-          />
-        ))}
+      <div className="absolute inset-0 z-0" ref={mountRef} aria-label="Animated neon purple lily bouquet" />
+      <div className="pointer-events-none absolute inset-0 z-[1]" style={{
+        background: "radial-gradient(ellipse at center, transparent 35%, rgba(5,0,14,.58) 100%)"
+      }} />
+      <div className="pointer-events-none absolute inset-x-0 top-[5%] z-10 text-center">
+        <motion.h1
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.1 }}
+          className="text-2xl md:text-4xl font-semibold tracking-[0.12em] text-purple-100"
+          style={{ textShadow: "0 0 18px rgba(190,105,255,.8)" }}
+        >
+          A LITTLE GARDEN
+        </motion.h1>
+        <p className="mt-2 text-[9px] md:text-xs tracking-[0.28em] text-purple-200/65">
+          LILIUM ORIENTALIS · A GARDEN MADE FOR YOU
+        </p>
       </div>
-
-      {/* =========================
-          MOON
-      ========================= */}
-
-      <div
-        className="absolute z-[4] right-[14%] top-[15%] h-[72px] w-[72px] rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle at 35% 30%, #fff, #dffcff 48%, #b5e7ed)",
-          boxShadow:
-            "0 0 25px rgba(190,245,255,.65), 0 0 70px rgba(90,220,240,.18)",
-        }}
-      />
-
-      {/* =========================
-          TITLE
-      ========================= */}
-
-      <motion.h1
-        initial={{
-          opacity: 0,
-          y: -15,
-        }}
-        animate={{
-          opacity: 1,
-          y: 0,
-        }}
-        transition={{
-          duration: 1.2,
-        }}
-        className="absolute z-[200] top-[4%] left-0 right-0 text-center text-3xl md:text-5xl italic tracking-wide text-cyan-200"
-        style={{
-          textShadow:
-            "0 0 12px rgba(90,240,255,.65)",
-        }}
-      >
-        A LITTLE GARDEN
-      </motion.h1>
-
-      {/* =========================
-          FLOWERS
-      ========================= */}
-
-      {bloomed && <FlowerScene />}
-
-      {/* =========================
-          BIRDS
-      ========================= */}
-
-      <SkyCreatures
-        active={bloomed}
-        audioRef={audioRef}
-      />
-
-      {/* =========================
-          FIREFLIES
-      ========================= */}
-
-      <div className="absolute inset-0 z-[8] pointer-events-none">
-        {Array.from({ length: 22 }).map((_, index) => (
-          <span
-            key={index}
-            className="absolute h-1.5 w-1.5 rounded-full bg-cyan-200"
-            style={{
-              left: `${5 + Math.random() * 90}%`,
-              top: `${42 + Math.random() * 42}%`,
-              boxShadow:
-                "0 0 10px rgba(90,255,240,.9)",
-              animation:
-                `firefly 4s ${Math.random() * 3}s ease-in-out infinite`,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* =========================
-          MEMORY
-      ========================= */}
 
       <motion.p
-        initial={{
-          opacity: 0,
-        }}
-        animate={{
-          opacity: bloomed ? 1 : 0,
-        }}
-        transition={{
-          delay: 2,
-          duration: 1.5,
-        }}
-        className="absolute z-[210] bottom-[12%] left-0 right-0 px-6 text-center text-lg md:text-2xl italic text-white/85"
-        style={{
-          textShadow:
-            "0 0 10px rgba(0,0,0,.9)",
-        }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: bloomed ? 1 : 0 }}
+        transition={{ delay: 1.8, duration: 1.5 }}
+        className="pointer-events-none absolute bottom-[10%] left-0 right-0 z-10 px-5 text-center text-base md:text-2xl italic text-purple-100/90"
+        style={{ textShadow: "0 0 14px rgba(165,75,255,.8)" }}
       >
         Every flower here is a memory worth cherishing.
       </motion.p>
 
-      {/* =========================
-          FOOTER
-      ========================= */}
-
       <motion.div
-        initial={{
-          opacity: 0,
-        }}
-        animate={{
-          opacity: bloomed ? 0.7 : 0,
-        }}
-        transition={{
-          delay: 3,
-          duration: 1.5,
-        }}
-        className="absolute z-[220] bottom-[3%] left-0 right-0 text-center text-xs md:text-sm italic text-white/60"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: bloomed ? 0.7 : 0 }}
+        transition={{ delay: 2.5, duration: 1.5 }}
+        className="pointer-events-none absolute bottom-[3%] left-0 right-0 z-10 text-center text-[10px] md:text-sm italic text-purple-100/60"
       >
-        A little garden made with a little touch. 🌸
+        A little garden made with a little touch. ✨
       </motion.div>
 
-      {/* =========================
-          TAP HINT
-      ========================= */}
-
       {!bloomed && (
-        <motion.div
-          initial={{
-            opacity: 0,
-          }}
-          animate={{
-            opacity: 1,
-          }}
-          transition={{
-            delay: 1,
-          }}
-          className="absolute z-[300] bottom-[10%] left-0 right-0 text-center text-sm text-cyan-100/70"
-        >
-          Tap anywhere to grow the garden
-        </motion.div>
+        <div className="pointer-events-none absolute bottom-[10%] left-0 right-0 z-20 text-center text-sm text-purple-100/80 animate-pulse">
+          Tap anywhere to reveal the flowers ✨
+        </div>
       )}
-
-      <style jsx>{`
-        @keyframes twinkle {
-          0%,
-          100% {
-            opacity: 0.25;
-            transform: scale(0.8);
-          }
-
-          50% {
-            opacity: 1;
-            transform: scale(1.3);
-          }
-        }
-
-        @keyframes firefly {
-          0%,
-          100% {
-            opacity: 0.15;
-            transform: translate(0, 0) scale(0.7);
-          }
-
-          50% {
-            opacity: 1;
-            transform: translate(10px, -15px)
-              scale(1.2);
-          }
-        }
-      `}</style>
     </main>
   );
 }
