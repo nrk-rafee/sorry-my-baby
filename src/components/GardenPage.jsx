@@ -1,33 +1,19 @@
 
 "use client";
 
-import { useRef } from "react";
-
-const VIDEO_URL =
-  "https://raw.githubusercontent.com/mishratanya2311/flower2_python/main/sakura_3d_botanical_animation.mp4";
-
-// ফুল ফোটার পরের অংশ
-const LOOP_START = 7.0;
-const LOOP_END = 9.65;
-
 export default function SakuraGardenPage() {
-  const videoRef = useRef(null);
+  const VIDEO_URL =
+    "https://raw.githubusercontent.com/mishratanya2311/flower2_python/main/sakura_3d_botanical_animation.mp4";
 
-  const handleTimeUpdate = (e) => {
-    const video = e.currentTarget;
+  const BLOOM_START = 13.6;
 
-    // ফুল ফোটা শেষ হলে শুধু শেষের অ্যানিমেশন রিপিট হবে
-    if (video.currentTime >= LOOP_END) {
-      video.currentTime = LOOP_START;
+  const handleVideoEnd = (event) => {
+    const video = event.currentTarget;
 
-      video.play().catch(() => {});
-    }
-  };
+    // Return to the completed flower animation,
+    // not to the branch-growing beginning.
+    video.currentTime = BLOOM_START;
 
-  const handleEnded = (e) => {
-    // Safety fallback
-    const video = e.currentTarget;
-    video.currentTime = LOOP_START;
     video.play().catch(() => {});
   };
 
@@ -39,17 +25,14 @@ export default function SakuraGardenPage() {
           "radial-gradient(ellipse at center, #35004f 0%, #180021 58%, #08000e 100%)",
       }}
     >
-      {/* Sakura Flower Animation */}
       <div className="absolute inset-0 overflow-hidden flex items-center justify-center">
         <video
-          ref={videoRef}
           src={VIDEO_URL}
           autoPlay
           muted
           playsInline
           preload="auto"
-          onTimeUpdate={handleTimeUpdate}
-          onEnded={handleEnded}
+          onEnded={handleVideoEnd}
           className="absolute w-full h-full object-contain"
           style={{
             transform: "scale(1.25)",
